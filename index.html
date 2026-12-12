@@ -1,0 +1,762 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdaptiveSort v3 | Research Intelligence</title>
+<style>
+:root{
+ --bg:#080d18;--panel:#111c2e;--panel2:#17253b;
+ --line:#293b56;--text:#edf4ff;--muted:#91a5c1;
+ --blue:#55aaff;--cyan:#45d8e8;--green:#3bd5a2;
+ --orange:#ffbd70;--red:#ff7180;--purple:#b69aff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+header{
+ height:68px;padding:0 4%;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid var(--line);
+ background:#080d18f5;position:sticky;top:0;z-index:5
+}
+.logo{font-size:21px;font-weight:850;letter-spacing:-.8px}
+.logo span{color:var(--blue)}
+.status{color:var(--green);font-size:11px}
+.layout{display:flex;min-height:calc(100vh - 68px)}
+nav{width:215px;padding:20px 13px;border-right:1px solid var(--line);flex-shrink:0}
+nav button{
+ width:100%;display:block;text-align:left;margin:5px 0;
+ background:transparent;color:var(--muted);border:1px solid transparent;
+ padding:12px;border-radius:9px
+}
+nav button.active,nav button:hover{background:var(--panel2);color:white;border-color:var(--line)}
+main{flex:1;min-width:0;max-width:1600px;padding:27px}
+.page{display:none}.page.active{display:block}
+h1{font-size:29px;letter-spacing:-1px;margin:0 0 7px}
+h2{font-size:18px;margin:0 0 15px}
+h3{font-size:14px;margin:0 0 10px}
+p{line-height:1.6}
+.muted{color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:22px 0}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:15px;min-width:0}
+.metric{font-size:26px;font-weight:800;margin-top:8px;overflow-wrap:anywhere}
+.label{font-size:11px;color:var(--muted);letter-spacing:.6px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button,.upload{
+ background:var(--blue);color:#071323;border:0;border-radius:8px;
+ padding:10px 14px;font-weight:750;font-size:12px;cursor:pointer
+}
+button.secondary,.upload{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{
+ background:#091322;color:var(--text);border:1px solid var(--line);
+ border-radius:8px;padding:10px;font:inherit;max-width:100%
+}
+textarea{width:100%;min-height:115px;resize:vertical}
+input[type=number]{width:100px}
+.recommend{background:#102a29;border:1px solid #247c68;padding:18px;border-radius:11px}
+.recommend h2{color:var(--green);font-size:23px;margin:8px 0}
+.pill{font-size:10px;padding:5px 8px;border-radius:20px;background:#1b3652;color:#b6dcff}
+.output{background:#081322;border:1px solid var(--line);border-radius:8px;padding:12px;max-height:180px;overflow:auto;overflow-wrap:anywhere;font-size:12px;line-height:1.8}
+.bar{height:8px;background:#293b56;border-radius:20px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--blue)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted)}
+canvas{width:100%;height:270px;display:block}
+.chart-controls{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chart-controls button{padding:8px 11px}
+.chart-controls button.active{background:var(--blue);color:#071323}
+.chart-note{font-size:11px;color:var(--muted);margin-top:8px}
+.stat{padding:12px;background:var(--panel2);border-radius:8px;margin:8px 0}
+.stat b{color:var(--cyan)}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.good{color:var(--green)}.warn{color:var(--orange)}.bad{color:var(--red)}
+#toast{display:none;position:fixed;bottom:18px;right:18px;background:#203752;padding:12px 17px;border-radius:9px;z-index:20}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:11px}
+@media(max-width:850px){
+ .layout{display:block}nav{width:100%;display:flex;overflow-x:auto;padding:8px;border:0}
+ nav button{width:auto;white-space:nowrap}main{padding:16px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:450px){h1{font-size:24px}.grid{gap:8px}.card{padding:13px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Adaptive<span>Sort</span> <span class="pill">V3 RESEARCH</span></div>
+ <div class="status">● ANALYTICS ENGINE READY</div>
+</header>
+
+<div class="layout">
+<nav>
+ <button class="active" data-page="home">◈ Dashboard</button>
+ <button data-page="data">▤ Dataset Lab</button>
+ <button data-page="engine">⚙ Adaptive Engine</button>
+ <button data-page="analytics">▥ Chart Analytics</button>
+ <button data-page="experiments">◷ Experiments</button>
+ <button data-page="research">⌘ Research Report</button>
+</nav>
+
+<main>
+
+<section class="page active" id="home">
+ <h1>Research Intelligence</h1>
+ <p class="muted">An experimental adaptive sorting and algorithm-performance analysis platform.</p>
+ <div class="grid">
+  <div class="card"><div class="label">DATASET SIZE</div><div class="metric" id="mSize">0</div></div>
+  <div class="card"><div class="label">ASCENDING ORDER</div><div class="metric" id="mOrder">—</div></div>
+  <div class="card"><div class="label">UNIQUE VALUES</div><div class="metric" id="mUnique">—</div></div>
+  <div class="card"><div class="label">DUPLICATE RATE</div><div class="metric" id="mDup">—</div></div>
+ </div>
+ <div class="card">
+  <h2>Adaptive recommendation</h2>
+  <div class="recommend">
+   <div class="label">CURRENT PREDICTION</div>
+   <h2 id="homeRec">Awaiting dataset</h2>
+   <p id="homeReason" class="muted">Analyse your dataset to generate a prediction.</p>
+  </div>
+ </div>
+ <div class="grid two">
+  <div class="card"><div class="label">FASTEST MEASURED ALGORITHM</div><div class="metric" id="homeWinner">—</div></div>
+  <div class="card"><div class="label">PREDICTION AGREEMENT</div><div class="metric" id="homeAgreement">—</div></div>
+ </div>
+ <div class="card">
+  <h2>Recent activity</h2>
+  <div id="activity" class="small muted">System ready. No experiments recorded.</div>
+ </div>
+</section>
+
+<section class="page" id="data">
+ <h1>Dataset Laboratory</h1>
+ <p class="muted">Import, generate and profile numerical datasets.</p>
+ <div class="card">
+  <h2>Dataset input</h2>
+  <textarea id="input" placeholder="Enter numbers separated by commas, spaces or new lines..."></textarea>
+  <div class="row" style="margin-top:12px">
+   <button onclick="analyse()">Analyse</button>
+   <button class="secondary" onclick="generate('random')">Random</button>
+   <button class="secondary" onclick="generate('sorted')">Sorted</button>
+   <button class="secondary" onclick="generate('reverse')">Reverse</button>
+   <button class="secondary" onclick="generate('duplicates')">Duplicates</button>
+  </div>
+  <hr>
+  <div class="row">
+   <span class="small">Sample size</span>
+   <input id="sampleSize" type="number" min="10" max="100000" value="1000">
+   <label class="upload">Import CSV <input type="file" id="csv" accept=".csv,.txt" hidden onchange="importCSV(event)"></label>
+   <button class="secondary" onclick="exportDataset()">Export dataset</button>
+  </div>
+  <p class="small">Prototype limit: 100,000 numerical values. CSV files should contain numerical data.</p>
+ </div>
+ <div class="card">
+  <h2>Dataset profile</h2>
+  <div id="profile" class="muted">No dataset analysed.</div>
+ </div>
+ <div class="card">
+  <h2>Value distribution</h2>
+  <canvas id="distributionChart"></canvas>
+  <p class="chart-note">Histogram of numerical values grouped into intervals.</p>
+ </div>
+</section>
+
+<section class="page" id="engine">
+ <h1>Adaptive Engine</h1>
+ <p class="muted">Predict an algorithm using dataset characteristics, then test the prediction.</p>
+ <div class="card">
+  <div class="recommend">
+   <div class="label">HEURISTIC PREDICTION</div>
+   <h2 id="engineRec">No prediction yet</h2>
+   <p id="engineReason" class="muted">Analyse a dataset first.</p>
+  </div>
+  <hr>
+  <h3>Decision factors</h3>
+  <div id="factors" class="small muted">Waiting for analysis.</div>
+  <hr>
+  <h3>Choose algorithm</h3>
+  <div class="row">
+   <select id="algorithm">
+    <option value="auto">Adaptive recommendation</option>
+    <option value="insertion">Insertion Sort</option>
+    <option value="merge">Merge Sort</option>
+    <option value="quick">Quick Sort</option>
+    <option value="heap">Heap Sort</option>
+    <option value="shell">Shell Sort</option>
+    <option value="native">Native JavaScript Sort</option>
+   </select>
+   <button onclick="executeSort()">Execute sorting</button>
+  </div>
+  <p class="small">Native sorting is a browser baseline; its internal implementation is browser-dependent.</p>
+ </div>
+ <div class="card">
+  <h2>Sorted output</h2>
+  <div class="output" id="output">No sorted output.</div>
+  <p id="sortInfo" class="small"></p>
+  <button class="secondary" onclick="exportSorted()">Download sorted CSV</button>
+ </div>
+</section>
+
+<section class="page" id="analytics">
+ <h1>Chart Analytics</h1>
+ <p class="muted">Explore measured performance, relative speed and experiment scaling.</p>
+ <div class="card">
+  <h2>Performance visualisation</h2>
+  <div class="chart-controls">
+   <button class="active" data-chart="time">Execution time</button>
+   <button data-chart="speed">Relative speed</button>
+   <button data-chart="variance">Timing stability</button>
+   <button data-chart="scaling">Scaling study</button>
+  </div>
+  <canvas id="mainChart"></canvas>
+  <div id="chartAnalysis" class="stat muted">Run a benchmark to unlock chart analysis.</div>
+  <p class="chart-note" id="chartNote">Measurements are specific to your current browser and device.</p>
+ </div>
+ <div class="grid two">
+  <div class="card">
+   <h2>Statistical summary</h2>
+   <div id="statistics" class="muted small">No benchmark data.</div>
+  </div>
+  <div class="card">
+   <h2>Prediction evaluation</h2>
+   <div id="evaluation" class="muted small">No benchmark data.</div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Algorithm rankings</h2>
+  <div class="table-wrap">
+   <table><thead><tr><th>Rank</th><th>Algorithm</th><th>Median</th><th>Relative speed</th></tr></thead>
+   <tbody id="rankings"><tr><td colspan="4">No results.</td></tr></tbody></table>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="experiments">
+ <h1>Experiment Centre</h1>
+ <p class="muted">Run repeated benchmarks and investigate how input size changes performance.</p>
+ <div class="card">
+  <h2>Benchmark settings</h2>
+  <div class="row">
+   <span class="small">Repeated trials</span>
+   <select id="runCount"><option>3</option><option selected>5</option><option>7</option><option>9</option></select>
+   <button onclick="runBenchmark()">Run benchmark</button>
+  </div>
+  <p class="small">Algorithms receive copies of the same dataset. The median time is used for ranking.</p>
+  <div id="benchStatus" class="small muted">Waiting for benchmark.</div>
+ </div>
+ <div class="card">
+  <h2>Dataset scaling experiment</h2>
+  <p class="small">Generate random datasets at several sizes and compare algorithm execution times.</p>
+  <div class="row">
+   <button onclick="runScaling()">Run scaling study</button>
+   <button class="secondary" onclick="clearScaling()">Clear scaling data</button>
+  </div>
+  <div id="scalingStatus" class="small muted">No scaling study yet.</div>
+ </div>
+ <div class="card">
+  <h2>Benchmark results</h2>
+  <div class="table-wrap">
+   <table><thead><tr><th>Algorithm</th><th>Median ms</th><th>Mean ms</th><th>Std dev</th><th>Correct</th></tr></thead>
+   <tbody id="results"><tr><td colspan="5">No results yet.</td></tr></tbody></table>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="research">
+ <h1>Research Centre</h1>
+ <p class="muted">Experiment history, research methodology and exportable evidence.</p>
+ <div class="card">
+  <h2>Experiment history</h2>
+  <div class="table-wrap">
+   <table><thead><tr><th>ID</th><th>Dataset size</th><th>Prediction</th><th>Fastest measured</th><th>Agreement</th></tr></thead>
+   <tbody id="history"><tr><td colspan="5">No experiments yet.</td></tr></tbody></table>
+  </div>
+  <div class="row" style="margin-top:13px">
+   <button onclick="downloadReport()">Export research JSON</button>
+   <button class="secondary" onclick="clearHistory()">Clear history</button>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Research methodology</h2>
+  <p><b>Research question:</b> Can observable dataset characteristics predict a suitable sorting algorithm?</p>
+  <p><b>Independent variables:</b> Dataset size, sortedness, duplicates and value distribution.</p>
+  <p><b>Dependent variable:</b> Execution time.</p>
+  <p><b>Evaluation:</b> Compare the adaptive recommendation with measured algorithm performance and repeated trials.</p>
+  <p><b>Controls:</b> Identical input values, same browser session, repeated trials and correctness checks.</p>
+  <p><b>Limitations:</b> Timing is affected by hardware, browser scheduling, garbage collection and benchmark overhead. The heuristic is not a trained machine-learning model.</p>
+ </div>
+ <div class="card">
+  <h2>Research integrity checklist</h2>
+  <p>✓ Preserve raw benchmark measurements.</p>
+  <p>✓ Report median and variation, not just the fastest run.</p>
+  <p>✓ Test on different dataset types.</p>
+  <p>✓ Evaluate recommendations on datasets not used to design the heuristic.</p>
+  <p>✓ Include negative results and limitations.</p>
+ </div>
+</section>
+
+</main>
+</div>
+<footer>AdaptiveSort v3.0 · Experimental Research Prototype · No external services required</footer>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let data=[],profile=null,recommendation=null,sorted=[];
+let results=[],history=[],scaling=[],experimentId=0,currentChart="time";
+
+const names={
+ insertion:"Insertion Sort",merge:"Merge Sort",quick:"Quick Sort",
+ heap:"Heap Sort",shell:"Shell Sort",native:"Native JS Sort"
+};
+
+function toast(s){
+ const t=$("toast");t.textContent=s;t.style.display="block";
+ setTimeout(()=>t.style.display="none",2300);
+}
+
+document.querySelectorAll("nav button").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");$(b.dataset.page).classList.add("active");
+  drawAllCharts();
+ };
+});
+
+document.querySelectorAll("[data-chart]").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll("[data-chart]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");currentChart=b.dataset.chart;drawMainChart();
+ };
+});
+
+function parse(){
+ const raw=$("input").value.trim();
+ if(!raw)throw Error("Enter numerical data first.");
+ const a=raw.split(/[\s,;]+/).filter(Boolean).map(Number);
+ if(a.some(x=>!Number.isFinite(x)))throw Error("Dataset contains an invalid number.");
+ if(a.length>100000)throw Error("Maximum dataset size is 100,000.");
+ return a;
+}
+
+function generate(type){
+ const n=Number($("sampleSize").value);
+ if(!Number.isInteger(n)||n<10||n>100000){alert("Choose a size from 10 to 100,000.");return;}
+ let a=Array.from({length:n},(_,i)=>{
+  if(type==="sorted")return i;
+  if(type==="reverse")return n-i;
+  if(type==="duplicates")return Math.floor(Math.random()*12);
+  return Math.floor(Math.random()*n*10);
+ });
+ if(type==="random")a.sort(()=>Math.random()-.5);
+ $("input").value=a.join(",");analyse();
+}
+
+function importCSV(e){
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  $("input").value=String(reader.result).replace(/[\r\n]+/g,",");
+  try{analyse();toast("Dataset imported.");}catch(err){alert(err.message);}
+ };
+ reader.readAsText(f);
+}
+
+function analyse(){
+ try{
+  data=parse();
+  const n=data.length,set=new Set(data);
+  let asc=0,desc=0,sum=0,min=Infinity,max=-Infinity;
+  for(let i=0;i<n;i++){
+   const x=data[i];sum+=x;min=Math.min(min,x);max=Math.max(max,x);
+   if(i){if(x>=data[i-1])asc++;if(x<=data[i-1])desc++;}
+  }
+  const mean=sum/n;
+  let variance=0;
+  for(const x of data)variance+=(x-mean)**2;
+  variance/=n;
+  const std=Math.sqrt(variance);
+  const sortedness=n<2?100:asc/(n-1)*100;
+  const reverse=n<2?false:desc===n-1;
+  const unique=set.size,duplicates=n-unique;
+  const dupRate=duplicates/n*100;
+  profile={n,min,max,mean,std,sortedness,unique,duplicates,dupRate,reverse};
+  $("mSize").textContent=n.toLocaleString();
+  $("mOrder").textContent=sortedness.toFixed(1)+"%";
+  $("mUnique").textContent=unique.toLocaleString();
+  $("mDup").textContent=dupRate.toFixed(1)+"%";
+  $("profile").innerHTML=`
+   <div class="stat">Minimum: <b>${min}</b> · Maximum: <b>${max}</b></div>
+   <div class="stat">Mean: <b>${mean.toFixed(4)}</b> · Standard deviation: <b>${std.toFixed(4)}</b></div>
+   <div class="stat">Ascending adjacent pairs: <b>${sortedness.toFixed(2)}%</b></div>
+   <div class="stat">Unique values: <b>${unique.toLocaleString()}</b> · Duplicates: <b>${duplicates.toLocaleString()}</b></div>
+   <div class="stat">Reverse ordered: <b>${reverse?"Yes":"No"}</b></div>`;
+  recommend();drawDistribution();toast("Dataset analysed.");
+ }catch(e){alert(e.message);}
+}
+
+function recommend(){
+ const p=profile;
+ let key,why;
+ if(p.n<=80||(p.n<=2500&&p.sortedness>=97)){
+  key="insertion";why="Small or highly ordered input. Insertion Sort is a candidate worth testing.";
+ }else if(p.dupRate>=45){
+  key="quick";why="Many duplicate values. Three-way partitioning can be useful for this workload.";
+ }else{
+  key="merge";why="A general-purpose O(n log n) candidate with predictable worst-case complexity.";
+ }
+ recommendation=key;
+ $("homeRec").textContent=names[key];
+ $("homeReason").textContent=why;
+ $("engineRec").textContent=names[key];
+ $("engineReason").textContent=why;
+ $("factors").innerHTML=`
+  <p>Dataset size: ${p.n.toLocaleString()}</p>
+  <p>Sortedness: ${p.sortedness.toFixed(2)}%</p>
+  <p>Duplicate rate: ${p.dupRate.toFixed(2)}%</p>
+  <p>Reverse ordered: ${p.reverse?"Yes":"No"}</p>
+  <p class="warn">This is a heuristic prediction, not a proof of optimality.</p>`;
+}
+
+function insertion(a){
+ for(let i=1;i<a.length;i++){
+  let v=a[i],j=i-1;
+  while(j>=0&&a[j]>v){a[j+1]=a[j];j--;}
+  a[j+1]=v;
+ }return a;
+}
+function merge(a){
+ if(a.length<2)return a;
+ const mid=a.length>>1,l=merge(a.slice(0,mid)),r=merge(a.slice(mid)),o=[];
+ let i=0,j=0;
+ while(i<l.length&&j<r.length)o.push(l[i]<=r[j]?l[i++]:r[j++]);
+ return o.concat(l.slice(i),r.slice(j));
+}
+function quick(a){
+ // Iterative three-way quicksort avoids deep recursive calls.
+ const stack=[[0,a.length-1]];
+ while(stack.length){
+  let [lo,hi]=stack.pop();
+  while(lo<hi){
+   const pivot=a[lo+Math.floor((hi-lo)/2)];
+   let lt=lo,i=lo,gt=hi;
+   while(i<=gt){
+    if(a[i]<pivot){[a[lt],a[i]]=[a[i],a[lt]];lt++;i++;}
+    else if(a[i]>pivot){[a[i],a[gt]]=[a[gt],a[i]];gt--;}
+    else i++;
+   }
+   if(lt-lo<hi-gt){
+    if(gt+1<hi)stack.push([gt+1,hi]);
+    hi=lt-1;
+   }else{
+    if(lo<lt-1)stack.push([lo,lt-1]);
+    lo=gt+1;
+   }
+  }
+ }return a;
+}
+function heap(a){
+ const n=a.length;
+ function down(size,i){
+  while(true){
+   let m=i,l=2*i+1,r=l+1;
+   if(l<size&&a[l]>a[m])m=l;
+   if(r<size&&a[r]>a[m])m=r;
+   if(m===i)return;
+   [a[i],a[m]]=[a[m],a[i]];i=m;
+  }
+ }
+ for(let i=Math.floor(n/2)-1;i>=0;i--)down(n,i);
+ for(let i=n-1;i>0;i--){[a[0],a[i]]=[a[i],a[0]];down(i,0);}
+ return a;
+}
+function shell(a){
+ for(let gap=Math.floor(a.length/2);gap>0;gap=Math.floor(gap/2)){
+  for(let i=gap;i<a.length;i++){
+   let v=a[i],j=i;
+   while(j>=gap&&a[j-gap]>v){a[j]=a[j-gap];j-=gap;}
+   a[j]=v;
+  }
+ }return a;
+}
+function native(a){return a.sort((x,y)=>x-y);}
+const alg={insertion,merge,quick,heap,shell,native};
+
+function correct(a){
+ for(let i=1;i<a.length;i++)if(a[i]<a[i-1])return false;
+ return true;
+}
+function executeSort(){
+ try{
+  if(!profile)analyse();
+  let key=$("algorithm").value;
+  if(key==="auto")key=recommendation;
+  if(key==="insertion"&&data.length>15000){alert("Insertion Sort is restricted to datasets of 15,000 or fewer values.");return;}
+  const start=performance.now();
+  sorted=alg[key](data.slice());
+  const elapsed=performance.now()-start;
+  const ok=correct(sorted);
+  $("output").textContent=sorted.slice(0,2500).join(", ")+(sorted.length>2500?" … first 2,500 values shown":"");
+  $("sortInfo").textContent=`${names[key]} · ${elapsed.toFixed(3)} ms · Correctness: ${ok?"PASS":"FAIL"}`;
+  toast("Sorting completed.");
+ }catch(e){alert(e.message);}
+}
+
+function mean(a){return a.reduce((s,x)=>s+x,0)/a.length;}
+function median(a){
+ const x=a.slice().sort((p,q)=>p-q),m=x.length>>1;
+ return x.length%2?x[m]:(x[m-1]+x[m])/2;
+}
+function sd(a){
+ if(a.length<2)return 0;
+ const m=mean(a);
+ return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1));
+}
+function timeOne(key,input){
+ const a=input.slice(),t=performance.now();
+ const out=alg[key](a);
+ return {time:performance.now()-t,ok:correct(out)};
+}
+
+function runBenchmark(){
+ try{
+  if(!profile)analyse();
+  const n=data.length,runs=Number($("runCount").value);
+  const keys=["merge","quick","heap","shell","native"];
+  if(n<=15000)keys.unshift("insertion");
+  $("benchStatus").textContent="Benchmark running...";
+  results=[];
+  // Small warm-up runs.
+  keys.forEach(k=>alg[k](data.slice(0,Math.min(500,n))));
+  for(const key of keys){
+   const times=[];let ok=true;
+   for(let r=0;r<runs;r++){
+    const result=timeOne(key,data);
+    times.push(result.time);ok=ok&&result.ok;
+   }
+   results.push({
+    key,name:names[key],times,
+    median:median(times),avg:mean(times),deviation:sd(times),ok
+   });
+  }
+  results.sort((a,b)=>a.median-b.median);
+  renderResults();
+  recordExperiment();
+  drawAllCharts();
+  $("benchStatus").textContent=`Completed ${runs} trials per algorithm on ${n.toLocaleString()} values.`;
+  toast("Benchmark completed.");
+ }catch(e){$("benchStatus").textContent="Benchmark failed.";alert(e.message);}
+}
+
+function renderResults(){
+ $("results").innerHTML=results.map(x=>`
+  <tr><td>${x.name}</td><td>${x.median.toFixed(3)}</td>
+  <td>${x.avg.toFixed(3)}</td><td>${x.deviation.toFixed(3)}</td>
+  <td class="${x.ok?"good":"bad"}">${x.ok?"PASS":"FAIL"}</td></tr>
+ `).join("");
+ $("rankings").innerHTML=results.map((x,i)=>`
+  <tr><td>${i+1}</td><td>${x.name}</td><td>${x.median.toFixed(3)} ms</td>
+  <td>${(results[0].median/x.median).toFixed(2)}×</td></tr>
+ `).join("");
+ const best=results[0];
+ $("homeWinner").textContent=best.name;
+ const predicted=results.find(x=>x.key===recommendation);
+ const agrees=predicted&&predicted.key===best.key;
+ $("homeAgreement").textContent=agrees?"Yes":"No";
+ $("evaluation").innerHTML=`
+  <div class="stat">Predicted: <b>${names[recommendation]}</b></div>
+  <div class="stat">Fastest measured: <b>${best.name}</b></div>
+  <div class="stat">Prediction agreement: <b>${agrees?"Yes":"No"}</b></div>
+  <div class="stat">Relative speed of prediction: <b>${predicted?(best.median/predicted.median).toFixed(2)+"×":"Not available"}</b></div>
+  <p class="small">Agreement on one dataset is not a reliable estimate of general prediction accuracy.</p>`;
+ const all=results.map(x=>x.median);
+ $("statistics").innerHTML=`
+  <div class="stat">Fastest median: <b>${best.median.toFixed(3)} ms</b></div>
+  <div class="stat">Slowest median: <b>${Math.max(...all).toFixed(3)} ms</b></div>
+  <div class="stat">Mean of medians: <b>${mean(all).toFixed(3)} ms</b></div>
+  <div class="stat">Median of medians: <b>${median(all).toFixed(3)} ms</b></div>
+  <div class="stat">Algorithms tested: <b>${results.length}</b></div>`;
+ const prediction=results.find(x=>x.key===recommendation);
+ $("chartAnalysis").innerHTML=`
+  <b>Analysis:</b> ${best.name} recorded the lowest median execution time.
+  ${prediction&&prediction.key!==best.key?
+   `The recommendation was ${names[recommendation]}, which was not the fastest in this experiment.`:
+   `The heuristic recommendation agreed with the fastest measured algorithm.`}
+  This result applies only to this dataset and test environment.`;
+}
+
+function recordExperiment(){
+ experimentId++;
+ const best=results[0];
+ const prediction=results.find(x=>x.key===recommendation);
+ history.push({
+  id:experimentId,date:new Date().toISOString(),
+  size:data.length,prediction:names[recommendation],
+  winner:best.name,agreement:prediction&&prediction.key===best.key,
+  results:results.map(x=>({...x,times:x.times.slice()}))
+ });
+ renderHistory();
+ $("activity").textContent=`Experiment #${experimentId} completed at ${new Date().toLocaleString()}.`;
+}
+function renderHistory(){
+ $("history").innerHTML=history.slice().reverse().map(x=>`
+  <tr><td>#${x.id}</td><td>${x.size.toLocaleString()}</td>
+  <td>${x.prediction}</td><td>${x.winner}</td>
+  <td>${x.agreement?"Yes":"No"}</td></tr>
+ `).join("")||'<tr><td colspan="5">No experiments yet.</td></tr>';
+}
+
+function runScaling(){
+ const sizes=[100,500,1000,3000,7000,12000];
+ const keys=["merge","quick","heap","shell","native"];
+ scaling=[];
+ $("scalingStatus").textContent="Running scaling study...";
+ for(const n of sizes){
+  const sample=Array.from({length:n},()=>Math.floor(Math.random()*n*10));
+  const entry={size:n,times:{}};
+  for(const key of keys){
+   // One warm-up and three measured trials.
+   alg[key](sample.slice(0,Math.min(n,300)));
+   const times=[];
+   for(let r=0;r<3;r++)times.push(timeOne(key,sample).time);
+   entry.times[key]=median(times);
+  }
+  scaling.push(entry);
+ }
+ $("scalingStatus").textContent="Scaling study completed. Switch to the Scaling Study chart.";
+ currentChart="scaling";
+ document.querySelectorAll("[data-chart]").forEach(b=>b.classList.toggle("active",b.dataset.chart==="scaling"));
+ drawMainChart();toast("Scaling study completed.");
+}
+function clearScaling(){scaling=[];$("scalingStatus").textContent="Scaling data cleared.";drawMainChart();}
+
+function setupCanvas(id){
+ const c=$(id),w=c.clientWidth||600,h=270,dpr=window.devicePixelRatio||1;
+ c.width=w*dpr;c.height=h*dpr;
+ const ctx=c.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);
+ return {ctx,w,h};
+}
+const colors=["#55aaff","#45d8e8","#3bd5a2","#ffbd70","#b69aff","#ff7180"];
+
+function drawDistribution(){
+ const {ctx,w,h}=setupCanvas("distributionChart");
+ if(!data.length)return;
+ const bins=24,min=Math.min(...data),max=Math.max(...data);
+ const counts=Array(bins).fill(0);
+ for(const x of data){
+  const index=max===min?0:Math.min(bins-1,Math.floor((x-min)/(max-min)*bins));
+  counts[index]++;
+ }
+ drawBars(ctx,w,h,counts,colors[0],"Frequency");
+}
+
+function drawBars(ctx,w,h,values,color,label){
+ const l=48,r=12,t=15,b=32,cw=w-l-r,ch=h-t-b;
+ const max=Math.max(...values,1);
+ ctx.font="10px Arial";ctx.fillStyle="#91a5c1";ctx.strokeStyle="#293b56";
+ for(let i=0;i<=4;i++){
+  const y=t+ch*i/4;
+  ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke();
+  ctx.fillText(Math.round(max*(1-i/4)),5,y+3);
+ }
+ const slot=cw/values.length,bw=Math.max(2,slot*.65);
+ values.forEach((v,i)=>{
+  const bh=v/max*ch;
+  ctx.fillStyle=color;ctx.fillRect(l+i*slot+(slot-bw)/2,t+ch-bh,bw,bh);
+ });
+ ctx.fillStyle="#91a5c1";ctx.fillText(label,l, h-8);
+}
+
+function drawLineChart(ctx,w,h,series){
+ const l=50,r=15,t=15,b=35,cw=w-l-r,ch=h-t-b;
+ const all=series.flatMap(s=>s.values);
+ const max=Math.max(...all,0.001);
+ ctx.font="10px Arial";ctx.fillStyle="#91a5c1";ctx.strokeStyle="#293b56";
+ for(let i=0;i<=4;i++){
+  const y=t+ch*i/4;
+  ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke();
+  ctx.fillText((max*(1-i/4)).toFixed(2),5,y+3);
+ }
+ series.forEach((s,index)=>{
+  ctx.strokeStyle=colors[index%colors.length];ctx.fillStyle=colors[index%colors.length];
+  ctx.lineWidth=2;ctx.beginPath();
+  s.values.forEach((v,i)=>{
+   const x=l+(series[0].values.length<=1?0:i/(series[0].values.length-1)*cw);
+   const y=t+ch-v/max*ch;
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+   ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();
+   if(i===0)ctx.moveTo(x,y);else{
+    const prevX=l+(i-1)/(series[0].values.length-1)*cw;
+    const prevY=t+ch-s.values[i-1]/max*ch;
+    ctx.moveTo(prevX,prevY);ctx.lineTo(x,y);
+   }
+   ctx.stroke();
+  });
+ });
+}
+function drawMainChart(){
+ const {ctx,w,h}=setupCanvas("mainChart");
+ if(currentChart==="scaling"){
+  if(!scaling.length){ctx.fillStyle="#91a5c1";ctx.fillText("Run a scaling study first.",15,30);return;}
+  const keys=Object.keys(scaling[0].times);
+  drawLineChart(ctx,w,h,keys.map(k=>({name:names[k],values:scaling.map(x=>x.times[k])})));
+  $("chartNote").textContent="X-axis: increasing dataset size. Y-axis: median execution time in milliseconds. Each point uses three trials.";
+  return;
+ }
+ if(!results.length){ctx.fillStyle="#91a5c1";ctx.fillText("Run a benchmark to display analytics.",15,30);return;}
+ let values;
+ if(currentChart==="time")values=results.map(x=>x.median);
+ if(currentChart==="speed")values=results.map(x=>results[0].median/x.median);
+ if(currentChart==="variance")values=results.map(x=>x.deviation);
+ drawBars(ctx,w,h,values,colors[0],
+  currentChart==="time"?"Median time (ms)":currentChart==="speed"?"Relative speed (×)":"Standard deviation (ms)");
+ $("chartNote").textContent={
+  time:"Lower is faster. Values represent median execution time.",
+  speed:"Higher is faster. The fastest measured algorithm is assigned 1× as the reference.",
+  variance:"Lower means more consistent measured times. Standard deviation is calculated across repeated trials."
+ }[currentChart];
+}
+function drawAllCharts(){drawMainChart();drawDistribution();}
+
+function exportDataset(){
+ if(!data.length){alert("Analyse a dataset first.");return;}
+ download("adaptivesort-dataset.csv",data.join("\n"),"text/csv");
+}
+function exportSorted(){
+ if(!sorted.length){alert("Sort a dataset first.");return;}
+ download("adaptivesort-sorted.csv",sorted.join("\n"),"text/csv");
+}
+function download(name,content,type){
+ const url=URL.createObjectURL(new Blob([content],{type}));
+ const a=document.createElement("a");a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function downloadReport(){
+ if(!history.length){alert("Run an experiment first.");return;}
+ const report={
+  title:"AdaptiveSort v3 Research Report",
+  exported:new Date().toISOString(),
+  methodology:"Sequential browser-based repeated benchmark.",
+  warning:"Results are environment-specific and do not establish universal algorithm superiority.",
+  experiments:history,
+  scaling
+ };
+ download("adaptivesort-research.json",JSON.stringify(report,null,2),"application/json");
+}
+function clearHistory(){
+ if(!confirm("Delete all experiment history?"))return;
+ history=[];renderHistory();$("homeWinner").textContent="—";
+ $("homeAgreement").textContent="—";toast("History cleared.");
+}
+window.addEventListener("resize",drawAllCharts);
+drawAllCharts();
+</script>
+</body>
+</html>
